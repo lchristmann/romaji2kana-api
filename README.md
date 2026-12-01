@@ -30,7 +30,7 @@
 
 ### 1.1. Installations
 
-The Romaji2Kana API project only requires Javascript Runtime `Node.js 22 (LTS)` to be installed. On my local computer I use [Node v22.22.3](https://nodejs.org/en/blog/release/v22.22.3) and on AWS the Runtime *Node.js 22.x* is selected.
+The Romaji2Kana API project only requires Javascript Runtime `Node.js 26` to be installed. On my local computer I use [Node v26.13.0](https://nodejs.org/en/blog/release/v26.13.0) and on AWS the Runtime *Node.js 26.x* is selected.
 
 For testing the API the `Postman` API Platform is used, which can be [installed](https://www.postman.com/downloads/) (recommended) or used in the web version.
 
