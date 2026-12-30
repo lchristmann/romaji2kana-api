@@ -8,13 +8,19 @@
     "doc": "docs"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node server.js",
+    "build": "npm run clean && mkdir dist && cp index.js convert.js package.json package-lock.json dist/ && cd dist && npm ci --omit=dev && zip -qr ../romaji2kana-api.zip .",
+    "upload": "aws lambda update-function-code --function-name romaji2kana-api --zip-file fileb://romaji2kana-api.zip",
+    "clean": "rm -rf dist romaji2kana-api.zip",
+    "deploy": "npm run build && npm run upload && npm run clean"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "express": "^5.2.1",
     "wanakana": "^5.3.1"
+  },
+  "devDependencies": {
+    "express": "^5.2.1"
   }
 }

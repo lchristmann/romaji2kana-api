@@ -27,7 +27,7 @@ jobs:
 
       - name: Start the API
         run: |
-          node index.js > server.log 2>&1 &
+          node server.js > server.log 2>&1 &
           curl --silent --show-error --fail --output /dev/null --retry 20 --retry-delay 1 --retry-connrefused http://localhost:3000/
 
       - name: Run the Postman tests

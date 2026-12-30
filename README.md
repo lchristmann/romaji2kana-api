@@ -15,9 +15,9 @@
   - [2.5. AWS Lambda](#25-aws-lambda)
   - [2.6. Amazon CloudWatch](#26-amazon-cloudwatch)
 - [3. Code](#3-code)
-  - [3.1. `main` and `release` branch](#31-main-and-release-branch)
-  - [3.2. `main` branch](#32-main-branch)
-  - [3.3. `release` branch](#33-release-branch)
+  - [3.1. `convert.js`](#31-convertjs)
+  - [3.2. `index.js`](#32-indexjs)
+  - [3.3. `server.js`](#33-serverjs)
 - [4. API Tests](#4-api-tests)
   - [4.1. Japanese sample words and phrases](#41-japanese-sample-words-and-phrases)
 - [5. API Documentation](#5-api-documentation)
@@ -42,9 +42,9 @@ The dependencies are managed via the `npm` package manager, that comes with Node
 
 - [wanakana@5.3.1](https://github.com/WaniKani/WanaKana): a JavaScript library for detecting and transliterating Hiragana, Katakana and Romaji in all directions
 
-On top of that, *the local development version* of the API (lying in this `main` branch) additionally has a server framework installed to serve the API.
+On top of that, *the local development server* needs a server framework. It is a dev dependency, so it is not part of the deployed code.
 
-> See [3. Code Structure](#3-code-structure) for a comparison between the local development and the deployed Cloud version (`main` vs. `release` branch).
+> See [3. Code](#3-code) for how the local server and the deployed Lambda function share their code.
 
 - [express@5.2.1](https://github.com/expressjs/express): a fast, unopinionated, minimalist web framework for Node.js
 
@@ -62,26 +62,22 @@ To update to a new major version (which often has breaking changes), you need to
 
 > Execute the following commands in the working directory of the project.
 
-For the local development version in `main` branch:
+To run the API locally:
 
 1. Install all the dependencies with `npm install`.
-2. Serve the app with `node .` (takes default entrypoint `index.js`) or `node index.js`.
+2. Serve the app with `npm start`. It runs on port 3000, or on another one with e.g. `PORT=3001 npm start`.
 3. Test it by running requests against it, e.g. http://localhost:3000/v1/is/japanese?q=わたし should return `{"a":true}`
 
-For the cloud deployment version in `release` branch:
-
-1. Install all the dependencies with `npm install`.
+To build the ZIP file for the cloud deployment, run `npm run build`. It creates `romaji2kana-api.zip` with only the Lambda code and its production dependencies. This needs the `zip` command to be installed.
 
 <br>
 
 ### 1.4. Deployment
 
-> To deploy the production version, switch to the `release` branch.
-
 Deploy the API to the cloud into production:
 
-- automatically: run `npm run deploy` (to understand see `script` section of `package.json`)
-- manually: make a ZIP file of the whole working directory and upload it as code to the Lambda function `romaji2kana-api` via the AWS Management Console
+- automatically: run `npm run deploy` (to understand see `scripts` section of `package.json`). To use a specific AWS CLI profile, run `AWS_PROFILE=<profile> npm run deploy`.
+- manually: run `npm run build` and upload `romaji2kana-api.zip` as code to the Lambda function `romaji2kana-api` via the AWS Management Console
 
 > **Important:** from here we can only change behaviour of the Lambda function. If we'd like to change major things about the API, like adding or removing endpoints, we'd have to go to API Gateway Management Console and edit it there! Mind the whole infrastructure, see [2. Cloud Infrastructure](#2-cloud-infrastructure).
 
@@ -164,12 +160,12 @@ Now when a client makes a GET request to a resource path (one of the 10), it get
 
 ### 2.5. AWS Lambda
 
-The lambda function does all the API functionality in [27 lines of code](https://github.com/lchristmann/romaji2kana-api/blob/release/index.js) (more on the code in [3. Code](#3-code)).
+The lambda function does all the API functionality in a few lines of code (more on the code in [3. Code](#3-code)).
 
 1. It reads the event object to determine which resource has been requested (actually `event.resource` is identical to `event.path` here, they both contain e.g. `/v1/is/hiragana`).
 2. It uses the `event.queryStringParameters.q` payload to read the `q=xyz` query string from the original request.
 3. Thus knowing what to do, it uses the right function from the wanakana library to do the operation.
-4. **SPECIAL:** It returns the result responding in a API Gateway understood format (more in [3.3. `release` branch](#33-release-branch)).
+4. **SPECIAL:** It returns the result responding in a API Gateway understood format (more in [3.2. `index.js`](#32-indexjs)).
 
 You can test the Lambda function in the Management Console. I have configured a test event "isHiragana1".
 
@@ -191,45 +187,42 @@ We could log anything though, with `console.log()` in the Lambda function.
 
 ## 3. Code
 
-- `main` branch: local development version of the API
-- `release` branch: cloud deployed version of the API
+The deployed Lambda function and the local development server share the same code:
 
-### 3.1. `main` and `release` branch
+- `convert.js`: the endpoints and the conversion logic
+- `index.js`: the Lambda function
+- `server.js`: the local development server (not deployed)
 
-Both branches share much in common.
+### 3.1. `convert.js`
 
-- they **both receive an HTTP request**
-  - the local development API does anyways, because it gets called directly on `localhost:3000`
-  - the cloud deployed API gets the HTTP request forwarded from API Gateway packed in the event object, by which the Lambda function is triggered.
-- they both rely on a **handler function** that does the heavy lifting
-  - they both analyze which API resource has been requested
-  - they both just use a wanakana function to fulfill a request
+- maps every endpoint to the wanakana function that fulfills it. To add an endpoint, add it here and in API Gateway.
 
 <br>
 
-### 3.2. `main` branch
+### 3.2. `index.js`
 
-- uses Express Js to serve the API. Hence, there is some code (`import express, express(), app.listen(), app.get('/'),...`) from it there, to start the server and listen on specified endpoints.
-- artificially creates an event like AWS would send one to trigger the Lambda function (this lets us copy the code to the `release` branch better!)
+- contains the `handler()` function, which API Gateway triggers with the HTTP request packed in the event object
+- responds with status code 400 and an error message if the query parameter `q` is missing
+- the `formatResponse()` function wraps the body payload into a JSON object in the "Lambda function response format 1.0" ([as in this official reference lambda](https://github.com/awsdocs/aws-lambda-developer-guide/blob/main/sample-apps/nodejs-apig/function/index.js)). That is a special format required by API Gateway, so it knows what to pass on to the client. Regular HTTP APIs now support [format 2.0](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-develop-integrations-lambda.html), which would infer what we explicitly define there - but we have picked the [REST API type, which only support 1.0](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-lambda-authorizer.html).
+
+> The error handling is done like in [this official reference lambda](https://github.com/awsdocs/aws-lambda-developer-guide/blob/main/sample-apps/nodejs-apig/function/index.js), including [the header `x-amzn-ErrorType`](https://docs.aws.amazon.com/apigateway/latest/developerguide/handle-errors-in-lambda-integration.html).
 
 <br>
 
-### 3.3. `release` branch
+### 3.3. `server.js`
 
-- it's largely just the `main` branch stripped off of everything but the processing of request path and query parameter and fulfillment of the request with the wanakana library
-- a major novelty however is the `formatResponse()` function, that wraps the body payload into a JSON object in the "Lambda function response format 1.0" ([as in this official reference lambda](https://github.com/awsdocs/aws-lambda-developer-guide/blob/main/sample-apps/nodejs-apig/function/index.js)). That is a special format required by API Gateway, so it knows what to pass on to the client. Regular HTTP APIs now support [format 2.0](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-develop-integrations-lambda.html), which would infer what we explicitly define there - but we have picked the [REST API type, which only support 1.0](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-lambda-authorizer.html).
-
-> If sometime explicit error handling should be implemented, do it like [this official reference lambda](https://github.com/awsdocs/aws-lambda-developer-guide/blob/main/sample-apps/nodejs-apig/function/index.js) and knowing [the header `x-amzn-ErrorType` is required](https://docs.aws.amazon.com/apigateway/latest/developerguide/handle-errors-in-lambda-integration.html).
+- uses Express Js to serve the API on `localhost:3000`
+- creates an event like API Gateway would send one, calls the `handler()` function with it and sends back its response. So local requests and the API tests run through the code that gets deployed.
 
 <br>
 
 ## 4. API Tests
 
-There is an extensive Postman test suite for the API with 195 tests (39 requests) in this repository, in the [postman/](postman) folder. To use it, open the root of this repository as a local folder in the Postman app.
+There is an extensive Postman test suite for the API with 198 tests (40 requests) in this repository, in the [postman/](postman) folder. To use it, open the root of this repository as a local folder in the Postman app.
 
 The collection variable `base_url` sets which API is tested. It defaults to the deployed API `https://api.romaji2kana.com`.
 
-The tests also run in GitHub Actions on every pull request and every push to `main`, against the local development version of the API (see [api-tests.yml](.github/workflows/api-tests.yml)).
+The tests also run in GitHub Actions on every pull request and every push to `main`, against the local development server (see [api-tests.yml](.github/workflows/api-tests.yml)).
 
 > The JSON Schema Validation of the response body is done with [Ajv schema validator](https://postman-quick-reference-guide.readthedocs.io/en/latest/schema-validation.html).
 
