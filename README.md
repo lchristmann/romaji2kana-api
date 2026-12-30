@@ -225,7 +225,9 @@ Both branches share much in common.
 
 ## 4. API Tests
 
-There is an extensive test suite for the API `api.romaji2kana.com` with 180+ tests in my Postman account.
+There is an extensive Postman test suite for the API with 195 tests (39 requests) in this repository, in the [postman/](postman) folder. To use it, open the root of this repository as a local folder in the Postman app.
+
+The collection variable `base_url` sets which API is tested. It defaults to the deployed API `https://api.romaji2kana.com`.
 
 > The JSON Schema Validation of the response body is done with [Ajv schema validator](https://postman-quick-reference-guide.readthedocs.io/en/latest/schema-validation.html).
 
