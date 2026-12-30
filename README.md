@@ -229,6 +229,8 @@ There is an extensive Postman test suite for the API with 195 tests (39 requests
 
 The collection variable `base_url` sets which API is tested. It defaults to the deployed API `https://api.romaji2kana.com`.
 
+The tests also run in GitHub Actions on every pull request and every push to `main`, against the local development version of the API (see [api-tests.yml](.github/workflows/api-tests.yml)).
+
 > The JSON Schema Validation of the response body is done with [Ajv schema validator](https://postman-quick-reference-guide.readthedocs.io/en/latest/schema-validation.html).
 
 > On concerns, whether or not you can pass very large texts as query parameter: [yes, you can](https://stackoverflow.com/questions/812925/what-is-the-maximum-possible-length-of-a-query-string).
