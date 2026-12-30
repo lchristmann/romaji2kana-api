@@ -29,25 +29,25 @@ function handler(event) {
     // cut off the "/v1/" from the URL and evaluate which operation to execute
     switch ((event.path).substring(4)) {
         case "is/japanese":
-            return {result: isJapanese(event.queryStringParameters)};
+            return {a: isJapanese(event.queryStringParameters)};
         case "is/kana":
-            return {result: isKana(event.queryStringParameters)};
+            return {a: isKana(event.queryStringParameters)};
         case "is/hiragana":
-            return {result: isHiragana(event.queryStringParameters)};
+            return {a: isHiragana(event.queryStringParameters)};
         case "is/katakana":
-            return {result: isKatakana(event.queryStringParameters)};
+            return {a: isKatakana(event.queryStringParameters)};
         case "is/romaji":
-            return {result: isRomaji(event.queryStringParameters)};
+            return {a: isRomaji(event.queryStringParameters)};
         case "is/mixed":
-            return {result: isMixed(event.queryStringParameters)};
+            return {a: isMixed(event.queryStringParameters)};
         case "to/kana":
-            return {result: toKana(event.queryStringParameters)};
+            return {a: toKana(event.queryStringParameters)};
         case "to/hiragana":
-            return {result: toHiragana(event.queryStringParameters)};
+            return {a: toHiragana(event.queryStringParameters)};
         case "to/katakana":
-            return {result: toKatakana(event.queryStringParameters)};
+            return {a: toKatakana(event.queryStringParameters)};
         case "to/romaji":
-            return {result: toRomaji(event.queryStringParameters)};
+            return {a: toRomaji(event.queryStringParameters)};
     }
 }
 
