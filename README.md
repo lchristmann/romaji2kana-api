@@ -203,6 +203,7 @@ The deployed Lambda function and the local development server share the same cod
 
 - contains the `handler()` function, which API Gateway triggers with the HTTP request packed in the event object
 - responds with status code 400 and an error message if the query parameter `q` is missing
+- sets the CORS header `Access-Control-Allow-Origin` on every response, because with the proxy integration API Gateway does not add it to GET responses itself
 - the `formatResponse()` function wraps the body payload into a JSON object in the "Lambda function response format 1.0" ([as in this official reference lambda](https://github.com/awsdocs/aws-lambda-developer-guide/blob/main/sample-apps/nodejs-apig/function/index.js)). That is a special format required by API Gateway, so it knows what to pass on to the client. Regular HTTP APIs now support [format 2.0](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-develop-integrations-lambda.html), which would infer what we explicitly define there - but we have picked the [REST API type, which only support 1.0](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-lambda-authorizer.html).
 
 > The error handling is done like in [this official reference lambda](https://github.com/awsdocs/aws-lambda-developer-guide/blob/main/sample-apps/nodejs-apig/function/index.js), including [the header `x-amzn-ErrorType`](https://docs.aws.amazon.com/apigateway/latest/developerguide/handle-errors-in-lambda-integration.html).
@@ -218,7 +219,7 @@ The deployed Lambda function and the local development server share the same cod
 
 ## 4. API Tests
 
-There is an extensive Postman test suite for the API with 198 tests (40 requests) in this repository, in the [postman/](postman) folder. To use it, open the root of this repository as a local folder in the Postman app.
+There is an extensive Postman test suite for the API with 199 tests (40 requests) in this repository, in the [postman/](postman) folder. To use it, open the root of this repository as a local folder in the Postman app.
 
 The collection variable `base_url` sets which API is tested. It defaults to the deployed API `https://api.romaji2kana.com`.
 

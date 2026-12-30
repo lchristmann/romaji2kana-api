@@ -18,6 +18,7 @@ function formatResponse(statusCode, body, headers = {}) {
         "statusCode": statusCode,
         "headers": {
             "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": "*", // CORS: allow browsers to call the API from any website
             ...headers
         },
         "isBase64Encoded": false,
