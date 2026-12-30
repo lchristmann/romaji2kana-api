@@ -1,0 +1,43 @@
+$kind: http-request
+name: romaji.
+description: |-
+  This is a GET request and it is used to "get" data from an endpoint. There is no request body for a GET request, but you can use query parameters to help specify the resource you want data on (e.g., in this request, we have `id=1`).
+
+  A successful GET response will have a `200 OK` status, and should include some kind of response body - for example, HTML web content or JSON data.
+url: api.romaji2kana.com/v1/is/romaji?q=Ohayou gozaimasu.
+method: GET
+queryParams:
+  q: Ohayou gozaimasu.
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 200", () => {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("Content-Type header is present", () => {
+          pm.response.to.have.header("Content-Type");
+      });
+
+      pm.test("Content-Type header is application/json", () => {
+        pm.expect(pm.response.headers.get('Content-Type')).to.eql('application/json');
+      });
+
+      const schema = {
+          type: "object",
+          "properties": {
+              "a": { "type": "boolean" }
+          },
+          "required": ["a"]
+      };
+
+      pm.test("Response body is JSON and has a boolean property named \"a\"", () => {
+          pm.response.to.have.jsonSchema(schema);
+      });
+
+      pm.test("The value of that \"a\" property is true", () => {
+          pm.expect(pm.response.json().a).to.eql(true);
+      });
+    language: text/javascript
+settings: {}
+order: 1000
