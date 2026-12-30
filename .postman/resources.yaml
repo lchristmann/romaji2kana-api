@@ -6,6 +6,8 @@ workspace:
 cloudResources:
   collections:
     ../postman/collections/Romaji2Kana REST API: 28599065-0648ae9f-c418-46cf-8be1-6a01f122c952
+  globals:
+    ../postman/globals/workspace.globals.yaml: ea393225-25bc-4b00-8f0b-e3ea28856fcf
 
 # All resources in the `postman/` folder are automatically registered in Local View.
 # Point to additional files outside the `postman/` folder to register them individually. Example:
